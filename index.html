@@ -1646,8 +1646,8 @@ body.dark #shuffle-modal .modal-card{
 
 
 
-/* === PERFORMANCE VIRTUALIZATION & GLOBAL READ-SCALE HARMONY === */
-.qcard{content-visibility:auto;contain-intrinsic-size:1px 340px}
+/* === GLOBAL READ-SCALE HARMONY & ZERO-JUMP SCROLL ANCHORING === */
+#main{overflow-anchor:none}
 .opt,.em-tbl td,.em-tbl th,.gloss-card p,.trap-box,.eli5-box{font-size:calc(14.5px * var(--read-scale))}
 
 
@@ -3713,6 +3713,22 @@ if ($('shuffle-confirm')) $('shuffle-confirm').onclick = () => {
   }
 };
 
+function renderPreservingAnchor(anchorId) {
+  const beforeEl = anchorId ? document.getElementById(anchorId) : null;
+  const beforeTop = beforeEl ? beforeEl.getBoundingClientRect().top : null;
+  render();
+  if (beforeTop !== null) {
+    const syncPos = () => {
+      const afterEl = document.getElementById(anchorId);
+      if (!afterEl) return;
+      const diff = afterEl.getBoundingClientRect().top - beforeTop;
+      if (Math.abs(diff) > 0.5) window.scrollBy({ top: diff, left: 0, behavior: 'instant' });
+    };
+    syncPos();
+    requestAnimationFrame(syncPos);
+  }
+}
+
 // ---- Global Event Delegation ----
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-action],[data-scroll-to],[data-toggle-studied],[data-jump-topic-quiz],[data-toggle-hint],[data-toggle-detail],[data-toggle-flag],[data-pick-q],[data-clear-q],[data-focus-goto],[data-cat],[data-toggle-topic],[data-toggle-lec],[data-open-past-mod],[data-past-star],[data-jump-kind],[data-jump-explain-lec]');
@@ -3731,8 +3747,9 @@ document.addEventListener('click', e => {
   }
   if (t.dataset.toggleStudied) {
     const id = t.dataset.toggleStudied;
+    const cardEl = t.closest('[id]');
     store.studied[id] = !store.studied[id];
-    saveStore(); render(); return;
+    saveStore(); renderPreservingAnchor(cardEl ? cardEl.id : null); return;
   }
   if (t.dataset.jumpTopicQuiz) {
     state.view = 'quiz'; state.selectedTopics = [t.dataset.jumpTopicQuiz];
@@ -3765,23 +3782,24 @@ document.addEventListener('click', e => {
     }, 80);
     return;
   }
-  if (t.dataset.toggleHint) { state.openHints[t.dataset.toggleHint] = !state.openHints[t.dataset.toggleHint]; render(); return; }
-  if (t.dataset.toggleDetail) { state.openDetails[t.dataset.toggleDetail] = !state.openDetails[t.dataset.toggleDetail]; render(); return; }
-  if (t.dataset.toggleFlag) { store.flags[t.dataset.toggleFlag] = !store.flags[t.dataset.toggleFlag]; saveStore(); render(); return; }
+  if (t.dataset.toggleHint) { state.openHints[t.dataset.toggleHint] = !state.openHints[t.dataset.toggleHint]; renderPreservingAnchor('q_' + t.dataset.toggleHint); return; }
+  if (t.dataset.toggleDetail) { state.openDetails[t.dataset.toggleDetail] = !state.openDetails[t.dataset.toggleDetail]; renderPreservingAnchor('q_' + t.dataset.toggleDetail); return; }
+  if (t.dataset.toggleFlag) { store.flags[t.dataset.toggleFlag] = !store.flags[t.dataset.toggleFlag]; saveStore(); renderPreservingAnchor('q_' + t.dataset.toggleFlag); return; }
   if (t.dataset.focusGoto !== undefined) {
     state.focusIdx = Number(t.dataset.focusGoto);
     render(); window.scrollTo({ top: 0, behavior: 'smooth' }); $('panel').classList.remove('open');
     return;
   }
   if (t.dataset.clearQ) {
-    delete store.answers[t.dataset.clearQ]; saveStore(); render(); return;
+    const qid = t.dataset.clearQ;
+    delete store.answers[qid]; saveStore(); renderPreservingAnchor('q_' + qid); return;
   }
   if (t.dataset.pickQ) {
     const qid = t.dataset.pickQ;
     const val = Number(t.dataset.pickI);
     if (store.answers[qid] === val) delete store.answers[qid];
     else store.answers[qid] = val;
-    saveStore(); saveLastPos(qid); render();
+    saveStore(); saveLastPos(qid); renderPreservingAnchor('q_' + qid);
     return;
   }
   if (t.dataset.cat) { state.catFilter = t.dataset.cat; render(); return; }
