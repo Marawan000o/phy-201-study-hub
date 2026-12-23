@@ -2306,7 +2306,7 @@ function exprToTex(raw) {
   const supMap = {'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁺':'+','⁻':'-'};
   const subMap = {'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9'};
   let t = raw.trim();
-  t = t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
+  t = t.replace(/&#39;/g, "'").replace(/′/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
 
   // Protect proton/neutron isotope labels like 1p/0n, 2p/1n so they NEVER turn into fractions!
   t = t.replace(/(\d+p)\s*\/\s*(\d+n)/g, '$1,\\,$2');
@@ -2382,6 +2382,7 @@ function exprToTex(raw) {
        .replace(/Φ/g, '\\Phi ').replace(/Ω/g, '\\Omega ')
        .replace(/×/g, ' \\times ').replace(/·/g, ' \\cdot ')
        .replace(/±/g, ' \\pm ').replace(/≈/g, ' \\approx ').replace(/~/g, '\\approx ')
+       .replace(/<</g, ' \\ll ').replace(/>>/g, ' \\gg ').replace(/°/g, '^{\\circ} ')
        .replace(/≥/g, ' \\ge ').replace(/≤/g, ' \\le ').replace(/∝/g, ' \\propto ').replace(/≠/g, ' \\ne ')
        .replace(/⇒/g, ' \\Rightarrow ').replace(/→/g, ' \\rightarrow ').replace(/∞/g, '\\infty ')
        .replace(/−/g, '-');
@@ -2389,7 +2390,7 @@ function exprToTex(raw) {
   // Trig & log functions
   t = t.replace(/\b(cos|sin|tan|ln|log)\b/g, '\\$1 ');
   // Glue subscripts/superscripts tightly to LaTeX commands
-  t = t.replace(/(\\[A-Za-z]+)\s+([_^])/g, '$1$2');
+  t = t.replace(/(\\[A-Za-z]+)\s+(['_^])/g, '$1$2');
 
   // Square roots √(...) -> \sqrt{...}
   for (let pass = 0; pass < 3; pass++) {
@@ -2412,7 +2413,7 @@ function exprToTex(raw) {
 
   // Protect relation/arrow/binary operators so \dfrac NEVER swallows \ge, \le, \approx, \Rightarrow into a numerator
   const opSaves = [];
-  t = t.replace(/\\(?:ge|le|approx|ne|propto|Rightarrow|rightarrow|pm|cdot|times)\b/g, (m) => {
+  t = t.replace(/\\(?:ge|le|ll|gg|approx|ne|propto|Rightarrow|rightarrow|pm|cdot|times)\b/g, (m) => {
     const id = opSaves.length;
     opSaves.push(m);
     return ` \u0001O${id}\u0002 `;
@@ -2428,7 +2429,7 @@ function exprToTex(raw) {
 
   const isOnlyTimes = (s) => !/\u0001O/.test(s) || [...s.matchAll(/\u0001O(\d+)\u0002/g)].every(x => opSaves[Number(x[1])] === '\\times');
   const sciAtom = String.raw`(?:[0-9]+(?:\.[0-9]+)?(?:\s*\u0001O\d+\u0002\s*[0-9]+(?:\.[0-9]+)?)*\s*\u0001O\d+\u0002\s*10\u0001G\d+\u0002)`;
-  const unitTok = String.raw`(?:\\(?!dfrac\b|sqrt\b)[A-Za-z]+|(?<![\\A-Za-z])[A-Za-z0-9.]+)(?:\u0001G\d+\u0002)*`;
+  const unitTok = String.raw`(?:\\(?!dfrac\b|sqrt\b)[A-Za-z]+|(?<![\\A-Za-z])[A-Za-z0-9.]+)(?:\u0001G\d+\u0002|')*`;
   const varAtom = `(?:${unitTok}(?:${unitTok})?)`;
   const numAtom = `(?:${sciAtom}|${varAtom}(?:\\s+${varAtom})?)`;
 
@@ -2480,9 +2481,10 @@ function renderSimSolutionHtml(htmlStr) {
 function fmtMath(str) {
   if (!str) return '';
   const tokens = [];
+  const unescHtml = x => String(x || '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
   const hold = (tex, fallback) => {
     const id = tokens.length;
-    tokens.push({ tex, fallback });
+    tokens.push({ tex, fallback: unescHtml(fallback) });
     return `\u0000M${id}\u0000`;
   };
   // PASS -1: Extract explicit inline LaTeX \(...\) BEFORE esc() so KaTeX renders it natively!
@@ -2494,11 +2496,7 @@ function fmtMath(str) {
   // Render simple **bold** markers safely into <b>...</b>
   s = s.replace(/\*\*([^*\n]+?)\*\*/g, '<b>$1</b>');
 
-  // PASS 0: Explicit inequalities like N > Z, A > 60, E > E₀, L < L₀, f < f₀ (works with Unicode subscripts!)
-  s = s.replace(/\b([A-Za-z][A-Za-z0-9_₀-₉⁰-⁹]*)\s*(&gt;|&lt;)\s*([A-Za-z0-9_₀-₉⁰-⁹.]+)(?![A-Za-z0-9_₀-₉⁰-⁹])/g, (m, lhs, op, rhs) => {
-    const sym = op === '&gt;' ? '>' : '<';
-    return hold(exprToTex(`${lhs} ${sym} ${rhs}`), `${lhs} ${sym} ${rhs}`);
-  });
+  // (Inequalities are captured cleanly as full contiguous expressions in PASS 1 and fallback PASS 2)
 
   // PASS 0b: Approximate quantities like ~939 MeV, ~10⁻³ s, ≈ 95%, ~1 mm (never splits exponents like ~10⁻³!)
   s = s.replace(/~\s*(\d+(?:[.,–-]\d+)?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+|\^-?\d+)?)(?:\s*(MeV\/c²|W\/m²|TeV|GeV|MeV|keV|eV|THz|GHz|MHz|kHz|Hz|fm|pm|nm|μm|mm|cm|m|kg|u|yr|days|ms|μs|ns|s|%|°C|K))?/g, (m, num, unit) => {
@@ -2519,7 +2517,7 @@ function fmtMath(str) {
     const before = fullStr.slice(Math.max(0, offset - 6), offset).trimEnd();
     if (/[\/=*×·+\-−^_√]$/.test(before)) return m;
     const trimmed = inner.trim();
-    if (!/[=≈≥≤→⇒∝√∮∂±×·_^⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉½ΔΦΩαβγλμπσφωℏℓν\/]/.test(trimmed)) return m;
+    if (!/[=≈≥≤→⇒∝√∮∂±×·_^⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉½ΔΦΩαβγλμπσφωℏℓν\/]/.test(trimmed) && !/&(?:lt|gt);/.test(trimmed)) return m;
     if (/^(?:AM|FM|AC|DC|CD|DVD|UV|IR|ON|OFF)\s*\/\s*(?:AM|FM|AC|DC|CD|DVD|UV|IR|ON|OFF)$/i.test(trimmed)) return m;
     const engWords = (trimmed.match(/\b[A-Za-z]{4,}\b/g) || []).filter(w => !/^(?:max|min|avg|enc|rel|ion|sin|cos|tan|log|phase|particle|classical|MeV|GeV|keV|rad|sec|day|days|yr|mol|nuclei|tot)$/i.test(w));
     if (engWords.length >= 1) return m;
@@ -2535,22 +2533,24 @@ function fmtMath(str) {
     return hold(exprToTex(trimmed), trimmed);
   });
 
-  // PASS 1: Capture full contiguous math/physics expressions (NOW includes leading superscripts ¹⁴C, ~2 fm, N > Z, A < 20!)
-  s = s.replace(/(?<![A-Za-z\u0600-\u06FF])([~⁰¹²³⁴⁵⁶⁷⁸⁹A-Za-z0-9∮∂√ΔΦΩαβγδεζηθλμπσφωℏℓν\u1d2c][A-Za-z0-9\s.,+\-−×·/=≈≥≤<>~→⇒∝±∞()\[\]{}_^⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉½√∮∂ΔΦΩαβγδεζηθλμπσφωℏℓν\u20d7\u0304\u1d2c'"]*)/g, (match) => {
+  // PASS 1: Capture full contiguous math/physics expressions (supports primes &#39;, inequalities &lt;/&gt;, leading superscripts ¹⁴C, ~2 fm)
+  s = s.replace(/(?<![A-Za-z\u0600-\u06FF])((?:&lt;|&gt;|[~⁰¹²³⁴⁵⁶⁷⁸⁹A-Za-z0-9∮∂√ΔΦΩαβγδεζηθλμπσφωℏℓν\u1d2c])(?:&#39;|&lt;|&gt;|[A-Za-z0-9\s.,+\-−×·\/=≈≥≤~→⇒∝±∞()\[\]{}_^⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉½√∮∂ΔΦΩαβγδεζηθλμπσφωℏℓν\u20d7\u0304\u1d2c'"′°])*)/g, (match) => {
     const trimmed = match.trim();
     if (trimmed.length < 2) return match;
-    const hasMath = /[=≈≥≤<>→⇒∝√∮∂±×·_^\u20d7\u0304\u1d2c⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉½ΔΦΩαβγλμπσφωℏℓν]/.test(trimmed)
+    const hasMath = /[=≈≥≤→⇒∝√∮∂±×·_^\u20d7\u0304\u1d2c⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉½ΔΦΩαβγλμπσφωℏℓν]/.test(trimmed)
+                 || /&(?:lt|gt);/.test(trimmed)
                  || /^~\s*\d/.test(trimmed)
                  || /\b[A-Za-z0-9]+\s*\/\s*[A-Za-z0-9(]/.test(trimmed);
     if (!hasMath) return match;
     if (/^[A-Za-z\s\-]+$/.test(trimmed)) return match;
     if (/^(?:HW|Lec|Slide|Slides|Q|Part)\s*\d+/i.test(trimmed)) return match;
     if (/^\d+(?:\.\d+)?$/.test(trimmed)) return match;
+    if (/^(?:&lt;|&gt;|\s)+$/.test(trimmed)) return match;
     // Don't grab plain English slash pairs like "AM/FM", "AC/DC", "CD/DVD", "UV/IR" or "Emission / Absorption"
     if (/^(?:AM|FM|AC|DC|CD|DVD|UV|IR|ON|OFF)\s*\/\s*(?:AM|FM|AC|DC|CD|DVD|UV|IR|ON|OFF)$/i.test(trimmed)) return match;
     if (/^[A-Za-z\s]+\s*\/\s*[A-Za-z\s]+$/.test(trimmed) && !/^[A-Za-z]{1,3}\s*\/\s*[A-Za-z]{1,3}$/.test(trimmed)) return match;
 
-    const trailMatch = match.match(/([\s.,:;!?؟،]+)$/);
+    const trailMatch = match.match(/((?:(?<!&#39|&lt|&gt|&amp|&quot);|[\s.,:!?؟،])+)$/);
     const trail = trailMatch ? trailMatch[1] : '';
     const leadMatch = match.match(/^(\s+)/);
     const lead = leadMatch ? leadMatch[1] : '';
@@ -2576,15 +2576,19 @@ function fmtMath(str) {
     return lead + extraLead + hold(exprToTex(core), core) + extraTrail + trail;
   });
 
-  // PASS 2: Catch any remaining standalone subscripted physics symbols (e.g. q_enc, v_phase, v_group, n_f, m_s, E_b)
+  // PASS 2: Catch any remaining inline inequalities inside English prose (e.g. "where v < c", "γ > 1") & standalone subscripted symbols
   s = s.split(/(\u0000M\d+\u0000)/g).map((seg, idx) => {
     if (idx % 2 === 1) return seg;
+    seg = seg.replace(/(?<![A-Za-z\u0600-\u06FF])([A-Za-z0-9ΔΦΩαβγλμπσφωℏℓν][A-Za-z0-9_₀-₉⁰-⁹ΔΦΩαβγλμπσφωℏℓν.]*(?:&#39;|')?)\s*((?:&gt;|&lt;){1,2})\s*([A-Za-z0-9_₀-₉⁰-⁹ΔΦΩαβγλμπσφωℏℓν.]+(?:&#39;|')?)(?![A-Za-z0-9_₀-₉⁰-⁹])/g, (m, lhs, op, rhs) => {
+      const sym = op.replace(/&gt;/g, '>').replace(/&lt;/g, '<');
+      return hold(exprToTex(`${lhs} ${sym} ${rhs}`), `${lhs} ${sym} ${rhs}`);
+    });
     return seg.replace(/\b([A-Za-z]{1,2}_[A-Za-z0-9]{1,10})\b/g, (m, sym) => hold(exprToTex(sym), sym));
   }).join('');
 
   s = s.replace(/\u0000M(\d+)\u0000/g, (_, idx) => {
     const tk = tokens[Number(idx)];
-    return `<span class="kx" data-tex="${esc(tk.tex)}">${tk.fallback}</span>`;
+    return `<span class="kx" data-tex="${esc(tk.tex)}">${esc(tk.fallback)}</span>`;
   });
   // Clean stray space before Arabic comma or period right after math spans, and collapse accidental double dots (not ...)
   s = s.replace(/(<\/span>)\s+([،؛])/g, '$1$2');
