@@ -2093,6 +2093,7 @@ function saveSession() {
       wrongOnly: !!state.wrongOnly,
       flaggedOnly: !!state.flaggedOnly,
       unansweredOnly: !!state.unansweredOnly,
+      solvedOrderFirst: !!state.solvedOrderFirst,
       focusMode: !!state.focusMode,
       focusIdx: Number(state.focusIdx) || 0,
       revealAll: !!state.revealAll,
@@ -2144,6 +2145,7 @@ const state = {
   selectedTopics: [], // multi-select topic IDs (empty = all)
   selectedLecs: [], // multi-select lec IDs for allbank (empty = all)
   shuffled: false,
+  solvedOrderFirst: false,
   shuffleSeed: 1,
   openHints: {},
   openDetails: {},
@@ -3216,7 +3218,19 @@ function getVisibleQuestions(pool) {
   if (state.wrongOnly) qs = qs.filter(q => store.answers[q.id] !== undefined && store.answers[q.id] !== q.ans);
   if (state.flaggedOnly) qs = qs.filter(q => !!store.flags[q.id]);
   if (state.unansweredOnly) qs = qs.filter(q => store.answers[q.id] === undefined);
-  if (state.view === 'past_bank' && state.pastMode === 'shuffled') {
+  if (state.solvedOrderFirst) {
+    const solvedOrder = Object.keys(store.answers || {});
+    const rankMap = new Map();
+    solvedOrder.forEach((id, idx) => rankMap.set(id, idx));
+    const solvedQs = [];
+    const restQs = [];
+    for (const q of qs) {
+      if (rankMap.has(q.id)) solvedQs.push(q);
+      else restQs.push(q);
+    }
+    solvedQs.sort((a, b) => rankMap.get(a.id) - rankMap.get(b.id));
+    qs = solvedQs.concat(restQs);
+  } else if (state.view === 'past_bank' && state.pastMode === 'shuffled') {
     qs = seededShuffle(qs, state.pastShuffleSeed || 1);
   } else if (state.shuffled) {
     qs = seededShuffle(qs, state.shuffleSeed);
@@ -3570,6 +3584,7 @@ function renderQuizOrBank() {
       <button type="button" id="wrongbtn" class="${state.wrongOnly ? 'on' : ''}" data-action="toggle-wrong">❌ غلطاتي (${badCnt})</button>
       <button type="button" id="flagfilterbtn" class="${state.flaggedOnly ? 'on' : ''}" data-action="toggle-flagged">🚩 المعلّمة (${flgCnt})</button>
       <button type="button" class="sec ${state.unansweredOnly ? 'on btn-active-blue' : ''}" data-action="toggle-unanswered">⏳ لسه محلّتهاش (${leftCnt})</button>
+      <button type="button" class="sec ${state.solvedOrderFirst ? 'on btn-active-blue' : ''}" data-action="toggle-solved-order">📋 بالترتيب اللي حلّيت بيه</button>
       <button type="button" class="sec ${state.focusMode ? 'on btn-active-purple' : ''}" data-action="toggle-focus">${state.focusMode ? '📜 كل الأسئلة' : '🎯 سؤال بسؤال'}</button>
       ${isPast && state.pastMode === 'shuffled'
         ? `<button type="button" class="sec" data-action="reshuffle-past">🔀 إعادة خلط البنك</button>`
@@ -4792,6 +4807,7 @@ document.addEventListener('click', e => {
   else if (act === 'toggle-wrong') { state.wrongOnly = !state.wrongOnly; render(); }
   else if (act === 'toggle-flagged') { state.flaggedOnly = !state.flaggedOnly; render(); }
   else if (act === 'toggle-unanswered') { state.unansweredOnly = !state.unansweredOnly; render(); }
+  else if (act === 'toggle-solved-order') { state.solvedOrderFirst = !state.solvedOrderFirst; state.focusIdx = 0; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   else if (act === 'toggle-focus') { state.focusMode = !state.focusMode; state.focusIdx = 0; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   else if (act === 'focus-prev') { if (state.focusIdx > 0) { state.focusIdx--; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }
   else if (act === 'focus-next') { state.focusIdx++; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -5051,6 +5067,7 @@ try {
     state.wrongOnly = !!sess.wrongOnly;
     state.flaggedOnly = !!sess.flaggedOnly;
     state.unansweredOnly = !!sess.unansweredOnly;
+    state.solvedOrderFirst = !!sess.solvedOrderFirst;
     state.focusMode = !!sess.focusMode;
     state.focusIdx = Number(sess.focusIdx) || 0;
     state.revealAll = !!sess.revealAll;
