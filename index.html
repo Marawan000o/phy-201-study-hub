@@ -1810,89 +1810,67 @@ body.dark .panelbtns button.btn-danger-soft{color:#fca5a5;border-color:#991b1b;b
   .kx .katex{font-size:1.08em!important}
 }
 
-/* V49: Prevent browser scroll-anchoring jumps on question cards + Simulation Exam styles */
+/* V52: Prevent browser scroll-anchoring jumps + Native-styled Simulation Exam UI */
 .qcard{overflow-anchor:none}
-.sim-hero-card{
-  background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 52%,#0369a1 100%);
-  color:#fff;border-radius:20px;padding:24px 26px;margin:0 0 22px;
-  box-shadow:0 16px 38px rgba(15,23,42,.22);border:2px solid rgba(56,189,248,.45);
-  position:relative;overflow:hidden;
+.sim-featured-card{
+  background:var(--card);border:2px solid var(--blue);border-radius:16px;padding:20px 22px;margin:0 0 18px;
+  box-shadow:0 8px 24px rgba(37,99,235,.09);
 }
-.sim-hero-card::after{
-  content:'';position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(circle at 12% 18%,rgba(56,189,248,.22),transparent 48%),
-             radial-gradient(circle at 88% 85%,rgba(251,191,36,.18),transparent 42%);
+.sim-featured-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.sim-featured-badge{
+  display:inline-flex;align-items:center;gap:6px;background:rgba(37,99,235,.10);color:var(--blue);
+  border:1px solid rgba(37,99,235,.28);font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px;
 }
-.sim-hero-inner{position:relative;z-index:1}
-.sim-hero-badge{
-  display:inline-flex;align-items:center;gap:6px;background:rgba(251,191,36,.2);
-  border:1px solid rgba(251,191,36,.55);color:#fde68a;font-size:12px;font-weight:900;
-  padding:4px 12px;border-radius:999px;margin-bottom:10px;
+body.dark .sim-featured-badge{background:rgba(59,130,246,.18);color:#93c5fd;border-color:rgba(96,165,250,.35)}
+.sim-featured-card h3{margin:0 0 6px;font-size:19px;font-weight:900;color:var(--navy)}
+.sim-featured-card p{margin:0 0 12px;font-size:14px;line-height:1.65;color:var(--muted)}
+.sim-featured-meta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;font-size:12.5px;font-weight:800;color:var(--muted)}
+.sim-featured-btns{display:flex;flex-wrap:wrap;gap:10px}
+.sim-timer-inline{
+  display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;
+  background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.4);
+  padding:5px 12px;border-radius:10px;font-size:13px;font-weight:800;color:#b45309;
 }
-.sim-hero-card h3{margin:0 0 8px;font-size:22px;font-weight:900;color:#fff}
-.sim-hero-card p{margin:0 0 14px;font-size:14.5px;line-height:1.7;color:rgba(241,245,249,.93)}
-.sim-hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;font-size:13px;font-weight:800}
-.sim-hero-pill{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);padding:5px 12px;border-radius:10px}
-.sim-hero-btns{display:flex;flex-wrap:wrap;gap:10px}
-.sim-btn-study{background:linear-gradient(135deg,#10b981,#059669)!important;color:#fff!important;border:none!important;font-weight:900!important;padding:11px 20px!important;border-radius:12px!important;cursor:pointer}
-.sim-btn-exam{background:linear-gradient(135deg,#f59e0b,#d97706)!important;color:#fff!important;border:none!important;font-weight:900!important;padding:11px 20px!important;border-radius:12px!important;cursor:pointer}
-.sim-mode-bar{
-  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
-  background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:16px;
-}
-.sim-mode-tabs{display:flex;gap:8px;flex-wrap:wrap}
-.sim-tab{
-  padding:9px 16px;border-radius:11px;font-weight:900;font-size:13.5px;cursor:pointer;
-  border:1.5px solid var(--border);background:var(--bg);color:var(--navy);transition:.18s;
-}
-.sim-tab.active-study{background:#059669;color:#fff;border-color:#059669}
-.sim-tab.active-exam{background:#d97706;color:#fff;border-color:#d97706}
-.sim-timer-box{
-  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-  background:rgba(245,158,11,.12);border:1.5px solid rgba(245,158,11,.45);
-  padding:8px 14px;border-radius:12px;font-weight:900;color:#b45309;
-}
-body.dark .sim-timer-box{color:#fde68a;background:rgba(245,158,11,.18)}
-.sim-timer-clock{font-family:ui-monospace,Consolas,monospace;font-size:18px;letter-spacing:.5px;direction:ltr}
-.sim-timer-box.urgent{background:rgba(220,38,38,.14);border-color:#dc2626;color:#dc2626}
-body.dark .sim-timer-box.urgent{color:#fca5a5}
-.sim-num-grid{display:grid;gap:10px;margin:12px 0 6px}
+body.dark .sim-timer-inline{color:#fde68a;background:rgba(245,158,11,.16)}
+.sim-timer-clock{font-family:ui-monospace,Consolas,monospace;font-size:15px;font-weight:900;direction:ltr}
+.sim-timer-inline.urgent{background:rgba(220,38,38,.12);border-color:#dc2626;color:#dc2626}
+body.dark .sim-timer-inline.urgent{color:#fca5a5}
+.sim-num-grid{display:grid;gap:9px;margin:12px 0 6px}
 .sim-num-row{
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-  background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;
+  background:var(--bg);border:1.5px solid var(--border);border-radius:11px;padding:9px 13px;
 }
 .sim-num-row.part-ok{border-color:#10b981;background:rgba(16,185,129,.08)}
 .sim-num-row.part-bad{border-color:#ef4444;background:rgba(239,68,68,.08)}
-.sim-num-lbl{font-weight:800;font-size:14px;color:var(--navy);min-width:210px;flex:1 1 210px;direction:ltr;text-align:left}
-.sim-num-input-wrap{display:flex;align-items:center;gap:8px;flex:1 1 180px;direction:ltr}
+.sim-num-lbl{font-weight:800;font-size:13.5px;color:var(--navy);min-width:200px;flex:1 1 200px;direction:ltr;text-align:left}
+.sim-num-input-wrap{display:flex;align-items:center;gap:8px;flex:1 1 175px;direction:ltr}
 .sim-num-input{
-  width:165px;max-width:100%;padding:8px 11px;border-radius:9px;border:1.5px solid var(--border);
-  background:var(--card);color:var(--navy);font-family:ui-monospace,Consolas,monospace;font-size:14.5px;font-weight:700;
+  width:160px;max-width:100%;padding:7px 10px;border-radius:8px;border:1.5px solid var(--border);
+  background:var(--card);color:var(--navy);font-family:ui-monospace,Consolas,monospace;font-size:14px;font-weight:700;
 }
-.sim-num-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
-.sim-num-unit{font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
-.sim-part-badge{font-size:12.5px;font-weight:900;padding:3px 9px;border-radius:8px;white-space:nowrap}
+.sim-num-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+.sim-num-unit{font-size:12.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+.sim-part-badge{font-size:12px;font-weight:800;padding:3px 9px;border-radius:8px;white-space:nowrap}
 .sim-part-badge.ok{background:#d1fae5;color:#065f46}
 .sim-part-badge.bad{background:#fee2e2;color:#991b1b}
 body.dark .sim-part-badge.ok{background:#064e3b;color:#a7f3d0}
 body.dark .sim-part-badge.bad{background:#7f1d1d;color:#fecaca}
 .sim-num-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .sim-result-card{
-  background:linear-gradient(135deg,#064e3b,#047857);color:#fff;border-radius:18px;
-  padding:22px 24px;margin-bottom:18px;box-shadow:0 12px 30px rgba(4,120,87,.25);
+  background:var(--card);border:2px solid #10b981;border-radius:16px;padding:18px 20px;margin-bottom:16px;
 }
-.sim-result-card.mid{background:linear-gradient(135deg,#92400e,#d97706)}
-.sim-result-card.low{background:linear-gradient(135deg,#7f1d1d,#dc2626)}
-.sim-result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
-.sim-result-stat{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;text-align:center}
-.sim-result-stat b{display:block;font-size:21px;font-weight:900}
-.sim-result-stat span{font-size:12px;opacity:.92;font-weight:700}
+.sim-result-card.mid{border-color:#f59e0b}
+.sim-result-card.low{border-color:#ef4444}
+.sim-result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:12px 0}
+.sim-result-stat{background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:10px;text-align:center}
+.sim-result-stat b{display:block;font-size:19px;font-weight:900;color:var(--navy)}
+.sim-result-stat span{font-size:12px;color:var(--muted);font-weight:700}
 .sim-submit-banner{
-  background:var(--card);border:2px solid #f59e0b;border-radius:16px;padding:18px 20px;margin:18px 0;
+  background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:16px 18px;margin:16px 0;
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
 }
-.dot.sim-answered{background:#2563eb;color:#fff;border-color:#2563eb}
-.opt.sim-picked{border-color:#2563eb!important;background:rgba(37,99,235,.12)!important;box-shadow:0 0 0 2px rgba(37,99,235,.22)}
+.dot.sim-answered{background:var(--blue);color:#fff;border-color:var(--blue)}
+.opt.sim-picked{border-color:var(--blue)!important;background:rgba(37,99,235,.10)!important;box-shadow:0 0 0 2px rgba(37,99,235,.20)}
 
 </style>
 <link rel="stylesheet" href="./assets/katex/katex.min.css">
@@ -2688,16 +2666,18 @@ function renderHome() {
 
     ${buildContinueBarHtml(tot)}
 
-    <section class="sim-hero-card" style="margin:0 0 18px;padding:18px 22px" aria-label="امتحان السيموليشن الرسمي 2026">
-      <div class="sim-hero-inner" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
+    <section class="sim-featured-card" aria-label="امتحان السيموليشن الرسمي 2026">
+      <div class="sim-featured-top">
+        <span class="sim-featured-badge">🏆 Simulation of Final Exam 2026 · 46 سؤال · 60 درجة</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
         <div style="flex:1 1 320px">
-          <span class="sim-hero-badge" style="margin-bottom:6px">🔥 جديد · Simulation of Final Exam 2026</span>
-          <h3 style="font-size:19px;margin:0 0 4px">🏆 امتحان السيموليشن الرسمي للفاينل (46 سؤال · 60 درجة)</h3>
-          <p style="margin:0;font-size:13.5px">35 سؤال اختياري + 11 مسألة حسابية متعددة المطاليب بتصحيح من 60 مثل المودل — متاح بمود المذاكرة ومود الامتحان الحقيقي.</p>
+          <h3 style="font-size:17.5px">امتحان السيموليشن الرسمي للفاينل (Trial Exam)</h3>
+          <p style="margin:0">35 سؤال اختياري + 11 مسألة حسابية متعددة المطاليب بتصحيح من 60 مثل المودل — متاح بمود المذاكرة ومود الامتحان الحقيقي.</p>
         </div>
-        <div class="sim-hero-btns">
-          <button type="button" class="sim-btn-study" data-action="open-sim-study">📖 مود المذاكرة</button>
-          <button type="button" class="sim-btn-exam" data-action="open-sim-exam">⏱️ مود الامتحان الحقيقي</button>
+        <div class="sim-featured-btns">
+          <button type="button" class="green-btn" data-action="open-sim-study">📖 مود المذاكرة</button>
+          <button type="button" class="amber-btn" data-action="open-sim-exam">⏱️ مود الامتحان الحقيقي</button>
         </div>
       </div>
     </section>
@@ -2885,22 +2865,21 @@ function renderPastExams() {
     </div>
 
 
-    <section class="sim-hero-card" aria-label="امتحان السيموليشن الرسمي للفاينل">
-      <div class="sim-hero-inner">
-        <span class="sim-hero-badge">🔥 جديد · Simulation of Final Exam 2026 (MUST Smart Learning)</span>
-        <h3>🏆 امتحان السيموليشن الرسمي للفاينل (Trial Exam — 46 سؤال / 60 درجة)</h3>
-        <p>نسخة تفاعلية كاملة ومطابقة لامتحان السيموليشن التجريبي الرسمي لهذا العام: <b>35 سؤال اختيار من متعدد</b> + <b>11 مسألة حسابية متعددة المطاليب</b> بإدخال أرقام حقيقية وتصحيح فوري من 60، بشرح تفصيلي لكل اختيار صح وغلط وربط مباشر بجزئية الشرح في المحاضرات.</p>
-        <div class="sim-hero-meta">
-          <span class="sim-hero-pill">📝 46 سؤال (35 MCQ + 11 مسألة)</span>
-          <span class="sim-hero-pill">🎯 الدرجة من 60.00 مثل المودل</span>
-          <span class="sim-hero-pill">📖 محلول بالمذاكرة: ${simStudySolved}/${simAll.length}</span>
-          ${simBest60 !== null ? `<span class="sim-hero-pill">🏅 أفضل درجة امتحان: ${simBest60} / 60</span>` : ''}
-          ${simExamActive ? `<span class="sim-hero-pill" style="background:rgba(251,191,36,.28);border-color:#fde68a">⏳ لديك امتحان جارٍ لم يُسلَّم بعد</span>` : ''}
-        </div>
-        <div class="sim-hero-btns">
-          <button type="button" class="sim-btn-study" data-action="open-sim-study">📖 ابدأ بمود المذاكرة (شرح فوري)</button>
-          <button type="button" class="sim-btn-exam" data-action="open-sim-exam">⏱️ ${simExamActive ? 'أكمل الامتحان الحقيقي' : 'ابدأ بمود الامتحان الحقيقي (تايمر + تصحيح من 60)'}</button>
-        </div>
+    <section class="sim-featured-card" aria-label="امتحان السيموليشن الرسمي للفاينل">
+      <div class="sim-featured-top">
+        <span class="sim-featured-badge en">SIMULATION OF FINAL EXAM 2026 · MUST SMART LEARNING</span>
+        <span class="pe-mod-cnt">46 سؤال · 60 درجة</span>
+      </div>
+      <h3>🏆 امتحان السيموليشن الرسمي للفاينل (Trial Exam)</h3>
+      <p>نسخة تفاعلية مطابقة لامتحان السيموليشن الرسمي: 35 سؤال اختيار من متعدد + 11 مسألة حسابية متعددة المطاليب بتصحيح تلقائي من 60، وشرح تفصيلي لكل اختيار صح وغلط وربط مباشر بجزئية الشرح في المحاضرات.</p>
+      <div class="sim-featured-meta">
+        <span>📖 محلول بالمذاكرة: ${simStudySolved}/${simAll.length}</span>
+        ${simBest60 !== null ? `<span>· 🏅 أفضل درجة امتحان: ${simBest60} / 60</span>` : ''}
+        ${simExamActive ? `<span style="color:#d97706">· ⏳ لديك امتحان جارٍ لم يُسلَّم بعد</span>` : ''}
+      </div>
+      <div class="sim-featured-btns">
+        <button type="button" class="green-btn" data-action="open-sim-study">📖 ابدأ بمود المذاكرة ←</button>
+        <button type="button" class="amber-btn" data-action="open-sim-exam">⏱️ ${simExamActive ? 'أكمل الامتحان الحقيقي ←' : 'ابدأ بمود الامتحان الحقيقي (تايمر + 60 درجة) ←'}</button>
       </div>
     </section>
 
@@ -4029,8 +4008,8 @@ function renderSimExam() {
       <button type="button" class="sec ${state.simFilter==='unanswered'?'on btn-active-blue':''}" data-sim-filter="unanswered">⏳ لسه محلّتهاش (${leftCnt})</button>
       <button type="button" class="sec ${state.simFocusMode?'on btn-active-purple':''}" data-action="sim-toggle-focus">${state.simFocusMode ? '📜 كل الأسئلة' : '🎯 سؤال بسؤال'}</button>
       ${!isLiveExam ? `<button type="button" class="sec ${state.simRevealAll?'on btn-active-green':''}" data-action="sim-toggle-reveal">${state.simRevealAll ? '🙈 إخفاء الحلول' : '👁 إظهار كل الحلول'}</button>` : ''}
-      ${isLiveExam ? `<button type="button" class="sim-btn-exam" data-action="sim-request-submit">✅ تسليم الامتحان الآن</button>` : ''}
-      ${isSubmitted ? `<button type="button" class="sim-btn-exam" data-action="sim-retake-exam">🔄 إعادة الامتحان من جديد</button>` : ''}
+      ${isLiveExam ? `<button type="button" class="amber-btn" data-action="sim-request-submit">✅ تسليم الامتحان الآن</button>` : ''}
+      ${isSubmitted ? `<button type="button" class="amber-btn" data-action="sim-retake-exam">🔄 إعادة الامتحان من جديد</button>` : ''}
       <button type="button" id="pdfbtn" data-action="pdf">اصدر PDF 📄</button>
       ${flgCnt > 0 ? `<button type="button" class="sec btn-danger-soft" data-action="sim-clear-flags">🧹 مسح الفلاجات (${flgCnt})</button>` : ''}
       ${!isExam ? `<button type="button" class="sec btn-danger-soft" data-action="sim-reset-study">↺ تصفير مود المذاكرة</button>` : ''}
@@ -4052,8 +4031,8 @@ function renderSimExam() {
     const cls = sum.pct >= 80 ? '' : (sum.pct >= 60 ? 'mid' : 'low');
     resultCardHtml = `
       <div class="sim-result-card ${cls}">
-        <div style="font-size:13px;font-weight:800;opacity:.9">📊 نتيجة امتحان السيموليشن الرسمي (MUST Smart Learning Scale)</div>
-        <h3 style="margin:6px 0 4px;font-size:24px;color:#fff">درجتك: ${sum.grade60.toFixed(2)} من 60.00 (${sum.pct.toFixed(1)}%)</h3>
+        <div style="font-size:13px;font-weight:800;color:var(--muted)">📊 نتيجة امتحان السيموليشن الرسمي (MUST Smart Learning Scale)</div>
+        <h3 style="margin:6px 0 4px;font-size:22px;color:var(--navy)">درجتك: ${sum.grade60.toFixed(2)} من 60.00 (${sum.pct.toFixed(1)}%)</h3>
         <div class="sim-result-grid">
           <div class="sim-result-stat"><b>${sum.rawMarks.toFixed(2)} / ${sum.total}</b><span>الدرجة الخام (Marks)</span></div>
           <div class="sim-result-stat"><b>${sum.fullOk}</b><span>✅ صحيح بالكامل</span></div>
@@ -4062,9 +4041,9 @@ function renderSimExam() {
           <div class="sim-result-stat"><b>${formatClock(store.simExam.elapsedSec || 0)}</b><span>⏱️ الوقت المستغرق</span></div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
-          <button type="button" class="sec" style="background:#fff;color:#0f172a;border:none;font-weight:900" data-sim-filter="wrong">❌ راجع الغلط والمتروك فقط</button>
-          <button type="button" class="sec" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)" data-sim-filter="all">📋 عرض الـ 46 سؤال</button>
-          <button type="button" class="sim-btn-exam" data-action="sim-retake-exam">🔄 إعادة الامتحان من جديد</button>
+          <button type="button" class="sec" data-sim-filter="wrong">❌ راجع الغلط والمتروك فقط</button>
+          <button type="button" class="sec" data-sim-filter="all">📋 عرض الـ 46 سؤال</button>
+          <button type="button" class="amber-btn" data-action="sim-retake-exam">🔄 إعادة الامتحان من جديد</button>
         </div>
       </div>`;
   }
@@ -4160,7 +4139,7 @@ function renderSimExam() {
           <div class="sim-num-grid">${partsHtml}</div>
           ${!isExam ? `
             <div class="sim-num-actions">
-              <button type="button" class="sim-btn-study" style="padding:8px 16px!important;font-size:13.5px!important" data-sim-check-num="${q.id}">✓ تحقق من إجابتي</button>
+              <button type="button" class="green-btn" data-sim-check-num="${q.id}">✓ تحقق من إجابتي</button>
               ${!checked ? `<button type="button" class="sec" data-sim-show-num="${q.id}">👁 إظهار الحل الكامل</button>` : ''}
             </div>` : ''}
           ${!isLiveExam && state.openHints[q.id] && q.hint ? `<div class="hint-box">💡 تلميح: ${fmtMath(q.hint)}</div>` : ''}
@@ -4178,44 +4157,51 @@ function renderSimExam() {
   const remSec = Math.max(0, (store.simExam.durationSec || 5400) - (store.simExam.elapsedSec || 0));
 
   $('app').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
-      <button type="button" class="sec" data-action="open-past-exams">← العودة لبوابة الامتحانات</button>
-      <button type="button" class="sec" data-action="go-home">🏠 الرئيسية</button>
-    </div>
-
-    <div class="lec-banner" style="background:linear-gradient(135deg,#0f172a,#1e3a8a,#0369a1)">
-      <div class="en" style="font-size:13px;font-weight:800;opacity:.9">SIMULATION OF FINAL EXAM · MUST SMART LEARNING · 46 QUESTIONS · 60 MARKS</div>
-      <h2>🏆 امتحان السيموليشن الرسمي للفاينل 2026</h2>
-      <p class="sub">${isExam
-        ? (isSubmitted ? 'تم تسليم الامتحان — راجع إجاباتك بالتفصيل مع الشرح الكامل وروابط المحاضرات.' : 'وضع الامتحان الحقيقي: الإجابات والشرح مخفية تماماً حتى التسليم — حل براحتك وعلّم أي سؤال للمراجعة بدون ما الصفحة تتحرك.')
-        : 'وضع المذاكرة التفاعلي: حل أي سؤال وشوف فوراً الصح صح ليه وكل اختيار غلط ليه، وادخل على جزئية الشرح بالظبط بضغطة واحدة.'}</p>
-    </div>
-
-    <div class="sim-mode-bar">
-      <div class="sim-mode-tabs">
-        <button type="button" class="sim-tab ${!isExam ? 'active-study' : ''}" data-action="sim-switch-study">📖 مود المذاكرة</button>
-        <button type="button" class="sim-tab ${isExam ? 'active-exam' : ''}" data-action="sim-switch-exam">⏱️ مود الامتحان الحقيقي</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <button type="button" class="sec" data-action="open-past-exams">← بوابة الامتحانات السابقة</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="sec" data-action="open-past-organized">🗂️ البنك المنظّم</button>
+        <button type="button" class="sec" data-action="open-past-problems">🧮 بنك المسائل</button>
       </div>
-      ${isLiveExam ? `
-        <div class="sim-timer-box ${remSec <= 300 ? 'urgent' : ''}" id="sim-timer-box">
-          <span>⏱️ الوقت المتبقي:</span>
-          <span class="sim-timer-clock" id="sim-timer-clock">${formatClock(remSec)}</span>
-          <button type="button" class="sec ${store.simExam.durationSec===3600?'on btn-active-blue':''}" style="padding:4px 10px;font-size:12px" data-sim-dur="3600">60د</button>
-          <button type="button" class="sec ${store.simExam.durationSec===5400?'on btn-active-blue':''}" style="padding:4px 10px;font-size:12px" data-sim-dur="5400">90د</button>
-          <button type="button" class="sec ${store.simExam.durationSec===7200?'on btn-active-blue':''}" style="padding:4px 10px;font-size:12px" data-sim-dur="7200">120د</button>
-        </div>` : ''}
+    </div>
+
+    <div class="lec-banner">
+      <div class="en" style="font-size:13px;font-weight:800;opacity:.9">SIMULATION OF FINAL EXAM 2026 · MUST SMART LEARNING · 46 QUESTIONS · 60 MARKS</div>
+      <h2>🏆 امتحان السيموليشن الرسمي للفاينل (46 سؤال · 60 درجة)</h2>
+      <p class="sub">${isExam
+        ? (isSubmitted ? 'تم تسليم الامتحان — راجع إجاباتك بالتفصيل مع الشرح الكامل لكل اختيار وروابط المحاضرات.' : 'وضع الامتحان الحقيقي: الإجابات والشرح مخفية تماماً حتى التسليم — حل براحتك وعلّم أي سؤال للمراجعة.')
+        : 'وضع المذاكرة التفاعلي: حل أي سؤال وشوف فوراً الصح صح ليه وكل اختيار غلط ليه، وانتقل لجزئية الشرح بضغطة واحدة.'}</p>
     </div>
 
     ${resultCardHtml}
 
-    <div class="filter-bar" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-      <button type="button" class="fchip ${state.simTypeFilter==='all'?'on':''}" data-sim-type="all">الكل (46)</button>
-      <button type="button" class="fchip ${state.simTypeFilter==='mcq'?'on':''}" data-sim-type="mcq">📘 اختيار من متعدد (35)</button>
-      <button type="button" class="fchip ${state.simTypeFilter==='numeric'?'on':''}" data-sim-type="numeric">🧮 مسائل حسابية (11)</button>
-      <button type="button" class="fchip ${state.simFilter==='all'?'on':''}" data-sim-filter="all">عرض الكل</button>
-      ${!isLiveExam ? `<button type="button" class="fchip ${state.simFilter==='wrong'?'on':''}" data-sim-filter="wrong">❌ غلطاتي (${badCnt})</button>` : ''}
-      <button type="button" class="fchip ${state.simFilter==='flagged'?'on':''}" data-sim-filter="flagged">🚩 المعلّمة (${flgCnt})</button>
-      <button type="button" class="fchip ${state.simFilter==='unanswered'?'on':''}" data-sim-filter="unanswered">⏳ متبقي (${leftCnt})</button>
+    <div class="filter-bar">
+      <div class="fchip-row">
+        <span class="pe-filter-label">الوضع:</span>
+        <button type="button" class="fchip ${!isExam ? 'on' : ''}" data-action="sim-switch-study">📖 مود المذاكرة (شرح فوري)</button>
+        <button type="button" class="fchip ${isExam ? 'on' : ''}" data-action="sim-switch-exam">⏱️ مود الامتحان الحقيقي (تايمر + 60 درجة)</button>
+        ${isLiveExam ? `
+          <span class="sim-timer-inline ${remSec <= 300 ? 'urgent' : ''}" id="sim-timer-box">
+            <span>⏱️ المتبقي:</span>
+            <span class="sim-timer-clock" id="sim-timer-clock">${formatClock(remSec)}</span>
+            <button type="button" class="fchip ${store.simExam.durationSec===3600?'on':''}" style="padding:2px 8px;font-size:11.5px" data-sim-dur="3600">60د</button>
+            <button type="button" class="fchip ${store.simExam.durationSec===5400?'on':''}" style="padding:2px 8px;font-size:11.5px" data-sim-dur="5400">90د</button>
+            <button type="button" class="fchip ${store.simExam.durationSec===7200?'on':''}" style="padding:2px 8px;font-size:11.5px" data-sim-dur="7200">120د</button>
+          </span>` : ''}
+      </div>
+      <div class="fchip-row">
+        <span class="pe-filter-label">النوع:</span>
+        <button type="button" class="fchip ${state.simTypeFilter==='all'?'on':''}" data-sim-type="all">الكل (46)</button>
+        <button type="button" class="fchip ${state.simTypeFilter==='mcq'?'on':''}" data-sim-type="mcq">📘 اختيار من متعدد (35)</button>
+        <button type="button" class="fchip ${state.simTypeFilter==='numeric'?'on':''}" data-sim-type="numeric">🧮 مسائل حسابية (11)</button>
+      </div>
+      <div class="fchip-row">
+        <span class="pe-filter-label">الحالة:</span>
+        <button type="button" class="fchip ${state.simFilter==='all'?'on':''}" data-sim-filter="all">الكل (${qs.length})</button>
+        ${!isLiveExam ? `<button type="button" class="fchip ${state.simFilter==='wrong'?'on':''}" data-sim-filter="wrong">❌ غلطاتي (${badCnt})</button>` : ''}
+        <button type="button" class="fchip ${state.simFilter==='flagged'?'on':''}" data-sim-filter="flagged">🚩 المعلّمة (${flgCnt})</button>
+        <button type="button" class="fchip ${state.simFilter==='unanswered'?'on':''}" data-sim-filter="unanswered">⏳ متبقي (${leftCnt})</button>
+      </div>
     </div>
 
     ${focusNavHtml}
@@ -4231,10 +4217,10 @@ function renderSimExam() {
         ${state.simConfirmSubmit ? `
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <span style="font-size:13px;font-weight:900;color:#dc2626">تأكيد التسليم والتصحيح النهائي؟</span>
-            <button type="button" class="sim-btn-exam" data-action="sim-confirm-submit">✅ نعم، سلّم وصحّح الآن</button>
+            <button type="button" class="amber-btn" data-action="sim-confirm-submit">✅ نعم، سلّم وصحّح الآن</button>
             <button type="button" class="sec" data-action="sim-cancel-submit">إلغاء</button>
           </div>` : `
-          <button type="button" class="sim-btn-exam" data-action="sim-request-submit">✅ تسليم الامتحان والتصحيح من 60</button>`}
+          <button type="button" class="amber-btn" data-action="sim-request-submit">✅ تسليم الامتحان والتصحيح من 60</button>`}
       </div>` : ''}
   `;
 
