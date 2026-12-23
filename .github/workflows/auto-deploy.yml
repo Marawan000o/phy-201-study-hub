@@ -1,0 +1,71 @@
+name: Auto Deploy PHY 201 from Google Drive
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Download latest index from Google Drive
+        run: |
+          pip install -q gdown
+          mkdir -p /tmp/drive_sync
+          gdown --folder "https://drive.google.com/drive/folders/1gFoxaaeV8IyOXQ_mlkLmXtRmIcMJTYJP" -O /tmp/drive_sync --remaining-ok
+
+      - name: Validate & apply newest build
+        run: |
+          python3 - << 'EOF'
+          import glob, hashlib, os, re, shutil, time
+
+          files = glob.glob("/tmp/drive_sync/**/index*.html", recursive=True)
+          if not files:
+              print("No index*.html found in Drive folder.")
+              raise SystemExit(0)
+
+          def version_key(path):
+              name = os.path.basename(path)
+              m = re.search(r'v(\d+)', name, re.I)
+              ver = int(m.group(1)) if m else 0
+              return (ver, os.path.getmtime(path), name)
+
+          newest = sorted(files, key=version_key)[-1]
+          data = open(newest, "rb").read()
+          assert len(data) > 500_000, f"File too small ({len(data)} bytes), aborting!"
+          assert data.lstrip().startswith(b"<!DOCTYPE html>"), "Invalid HTML header, aborting!"
+
+          old_hash = hashlib.sha256(open("index.html", "rb").read()).hexdigest() if os.path.exists("index.html") else ""
+          new_hash = hashlib.sha256(data).hexdigest()
+
+          if new_hash == old_hash:
+              print("No changes detected.")
+              raise SystemExit(0)
+
+          shutil.copyfile(newest, "index.html")
+          if os.path.exists("sw.js"):
+              sw = open("sw.js", "r", encoding="utf-8").read()
+              tag = f"phy201-hub-auto-{int(time.time())}"
+              sw = re.sub(r"const CACHE = '[^']+';", f"const CACHE = '{tag}';", sw, count=1)
+              open("sw.js", "w", encoding="utf-8").write(sw)
+          print(f"Updated index.html from {os.path.basename(newest)} ({len(data)} bytes)")
+          EOF
+
+      - name: Commit & push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet index.html sw.js; then
+            git add index.html sw.js
+            git commit -m "Auto-deploy PHY 201 update from Google Drive"
+            git push
+          else
+            echo "Already up to date."
+          fi
