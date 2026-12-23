@@ -1,4 +1,4 @@
-const CACHE = 'phy201-hub-v44';
+const CACHE = 'phy201-hub-auto-1798013981';
 const ASSETS = [
   "./",
   "./index.html",
