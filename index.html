@@ -4418,5 +4418,272 @@ if (_restoredScrollY > 40) {
 
 
 
+
+<script>
+// ---- Silent Real-Time Presence, Visitors & Salawat Telemetry (Cross-Tab & Cross-Browser Single-Device Deduplication) ----
+(function initPhy201Telemetry() {
+  try {
+    const FB_BASE = 'https://arab101-presence-default-rtdb.firebaseio.com';
+    const HB_MS = 30000;
+    const HB_LOCK_KEY = 'phy201_hb_ts_v1';
+    const FP_CACHE_KEY = 'phy201_fp_id_v1';
+    const VIS_DONE_PREFIX = 'phy201_vis_ok_';
+
+    function getCairoDate() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit'
+        }).formatToParts(new Date());
+        const m = {};
+        for (const p of parts) m[p.type] = p.value;
+        if (m.year && m.month && m.day) return `${m.year}-${m.month}-${m.day}`;
+      } catch (e) {}
+      return new Date(Date.now() + 2 * 3600000).toISOString().slice(0, 10);
+    }
+
+    function getOsFamily() {
+      const ua = (navigator.userAgent || '').toLowerCase();
+      if (/android/.test(ua)) return 'android';
+      if (/iphone|ipad|ipod/.test(ua)) return 'ios';
+      if (/windows/.test(ua)) return 'win';
+      if (/mac os x|macintosh/.test(ua)) return 'mac';
+      if (/linux/.test(ua)) return 'linux';
+      return 'other';
+    }
+
+    function normalizeGpu(raw) {
+      if (!raw) return 'nogpu';
+      let s = String(raw).toLowerCase();
+      // Strip browser-specific ANGLE / API wrappers so Chrome, Edge, Firefox, Opera match on the same GPU
+      s = s.replace(/\bangle\b/g, ' ')
+           .replace(/\bgoogle\s+inc\.?\b/g, ' ')
+           .replace(/\bdirect3d\d*\b/g, ' ')
+           .replace(/\bd3d\d*\b/g, ' ')
+           .replace(/\bopengl\b/g, ' ')
+           .replace(/\bvulkan\b/g, ' ')
+           .replace(/\bmetal\b/g, ' ')
+           .replace(/\bmesa\b/g, ' ')
+           .replace(/\bvs_\d+_\d+\b/g, ' ')
+           .replace(/\bps_\d+_\d+\b/g, ' ')
+           .replace(/\b0x[0-9a-f]+\b/g, ' ')
+           .replace(/\([r|tm]+\)/g, ' ')
+           .replace(/[^a-z0-9]+/g, ' ')
+           .trim();
+      // Deduplicate repeated tokens (e.g. "intel intel uhd graphics 620" -> "intel uhd graphics 620")
+      const seen = new Set();
+      const out = [];
+      for (const tok of s.split(/\s+/)) {
+        if (tok && !seen.has(tok)) { seen.add(tok); out.push(tok); }
+      }
+      return out.join('_') || 'nogpu';
+    }
+
+    function getGpuSignature() {
+      try {
+        const c = document.createElement('canvas');
+        const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+        if (!gl) return 'nogpu';
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        const ren = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+        return normalizeGpu(ren);
+      } catch (e) {
+        return 'nogpu';
+      }
+    }
+
+    function fnv1aHex(str) {
+      let h1 = 0x811c9dc5 >>> 0, h2 = 0x01000193 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 ^= ch; h1 = Math.imul(h1, 0x01000193) >>> 0;
+        h2 ^= (ch + i); h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+      }
+      return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+    }
+
+    async function sha256Hex16(str) {
+      try {
+        if (window.crypto && crypto.subtle && typeof TextEncoder !== 'undefined') {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+          return Array.from(new Uint8Array(buf)).slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      return fnv1aHex(str);
+    }
+
+    async function fetchPublicIp() {
+      const endpoints = ['https://api.ipify.org?format=json', 'https://api64.ipify.org?format=json'];
+      for (const ep of endpoints) {
+        try {
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
+          const res = await fetch(ep, ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' });
+          if (timer) clearTimeout(timer);
+          if (res && res.ok) {
+            const j = await res.json();
+            if (j && j.ip) return String(j.ip).trim();
+          }
+        } catch (e) {}
+      }
+      return '';
+    }
+
+    async function computeDeviceId() {
+      const sw = (window.screen && screen.width) || 0;
+      const sh = (window.screen && screen.height) || 0;
+      const cd = (window.screen && screen.colorDepth) || 0;
+      const cores = navigator.hardwareConcurrency || 0;
+      const touch = (navigator.maxTouchPoints || 0) > 0 ? 1 : 0;
+      let tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      const os = getOsFamily();
+      const gpu = getGpuSignature();
+      const ip = await fetchPublicIp();
+
+      // If IP fetch failed (offline/blocked) and we have a cached ID, reuse cached ID
+      if (!ip) {
+        try {
+          const cached = localStorage.getItem(FP_CACHE_KEY);
+          if (cached && /^phy201_[a-f0-9]{16}$/.test(cached)) return cached;
+        } catch (e) {}
+      }
+
+      const rawSig = [
+        'phy201_v1',
+        os,
+        Math.min(sw, sh) + 'x' + Math.max(sw, sh), // orientation-invariant for mobile phones
+        cd,
+        cores,
+        touch,
+        tz,
+        gpu,
+        ip
+      ].join('|');
+
+      const hash = await sha256Hex16(rawSig);
+      const id = 'phy201_' + hash;
+      try { localStorage.setItem(FP_CACHE_KEY, id); } catch (e) {}
+      return id;
+    }
+
+    const devIdPromise = computeDeviceId();
+
+    // Cross-tab coordination: avoid redundant writes when multiple tabs are open in the same browser
+    let lastLocalHb = 0;
+    let bc = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        bc = new BroadcastChannel('phy201_presence_bc_v1');
+        bc.onmessage = (ev) => {
+          if (ev && ev.data && ev.data.type === 'hb' && ev.data.ts > lastLocalHb) {
+            lastLocalHb = ev.data.ts;
+          }
+        };
+      }
+    } catch (e) {}
+
+    function shouldSendHeartbeat(force) {
+      if (force) return true;
+      const now = Date.now();
+      if (now - lastLocalHb < HB_MS - 5000) return false;
+      try {
+        const stored = Number(localStorage.getItem(HB_LOCK_KEY) || '0');
+        if (now - stored < HB_MS - 5000) {
+          lastLocalHb = stored;
+          return false;
+        }
+      } catch (e) {}
+      return true;
+    }
+
+    async function sendHeartbeat(force) {
+      try {
+        if (document.hidden && !force) return;
+        if (!shouldSendHeartbeat(force)) return;
+        const devId = await devIdPromise;
+        const now = Date.now();
+        lastLocalHb = now;
+        try { localStorage.setItem(HB_LOCK_KEY, String(now)); } catch (e) {}
+        if (bc) { try { bc.postMessage({ type: 'hb', ts: now }); } catch (e) {} }
+        await fetch(`${FB_BASE}/online/${encodeURIComponent(devId)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ts: now }),
+          keepalive: true
+        });
+      } catch (e) {}
+    }
+
+    async function registerUniqueVisitor() {
+      try {
+        const devId = await devIdPromise;
+        const key = VIS_DONE_PREFIX + devId;
+        try { if (localStorage.getItem(key) === '1') return; } catch (e) {}
+        const url = `${FB_BASE}/visitors/${encodeURIComponent(devId)}.json`;
+        const check = await fetch(url, { cache: 'no-store' });
+        if (check && check.ok) {
+          const existing = await check.json();
+          if (existing && existing.ts) {
+            try { localStorage.setItem(key, '1'); } catch (e) {}
+            return;
+          }
+        }
+        const put = await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ts: Date.now() }),
+          keepalive: true
+        });
+        if (put && put.ok) {
+          try { localStorage.setItem(key, '1'); } catch (e) {}
+        }
+      } catch (e) {}
+    }
+
+    async function recordSalawat() {
+      try {
+        const devId = await devIdPromise;
+        const day = getCairoDate();
+        const url = `${FB_BASE}/salawat_day/${day}/${encodeURIComponent(devId)}.json`;
+        let prev = 0;
+        try {
+          const r = await fetch(url, { cache: 'no-store' });
+          if (r && r.ok) {
+            const j = await r.json();
+            if (j && typeof j.c === 'number') prev = j.c;
+            else if (typeof j === 'number') prev = j;
+          }
+        } catch (e) {}
+        await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ c: prev + 1, ts: Date.now() }),
+          keepalive: true
+        });
+      } catch (e) {}
+    }
+
+    // Hook into Salawat Entry Gate button (non-blocking, once per gate click)
+    const gateBtn = document.getElementById('gatebtn');
+    if (gateBtn) {
+      let salawatLogged = false;
+      gateBtn.addEventListener('click', () => {
+        if (salawatLogged) return;
+        salawatLogged = true;
+        recordSalawat();
+      });
+    }
+
+    // Start presence heartbeat & visitor registration
+    sendHeartbeat(true);
+    registerUniqueVisitor();
+    setInterval(() => sendHeartbeat(false), HB_MS);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) sendHeartbeat(false);
+    });
+  } catch (e) {}
+})();
+</script>
+
 </body>
 </html>
