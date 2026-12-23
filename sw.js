@@ -1,4 +1,4 @@
-const CACHE = 'phy201-hub-v40';
+const CACHE = 'phy201-hub-v41';
 const ASSETS = [
   "./",
   "./index.html",
@@ -53,6 +53,20 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = e.request.url;
+  const isDoc = e.request.mode === 'navigate' || url.endsWith('.html') || url.endsWith('/phy-201-study-hub/') || url.endsWith('/');
+  if (isDoc) {
+    // Network-first for HTML so new releases appear immediately on refresh (cache fallback offline)
+    e.respondWith(
+      fetch(e.request).then(res => {
+        if (res && res.status === 200) {
+          const cp = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, cp));
+        }
+        return res;
+      }).catch(() => caches.match(e.request))
+    );
+    return;
+  }
   const isFont = url.includes('fonts.googleapis.com') || url.includes('fonts.gstatic.com');
   e.respondWith(
     caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {

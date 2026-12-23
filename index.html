@@ -2152,8 +2152,8 @@ function exprToTex(raw) {
   t = t.replace(/EXP_SLASH_(\d+)/g, (_, i) => expSaves[Number(i)]);
   t = t.replace(/T_HALF_TOK/g, 'T_{1/2}');
 
-  // Format common physics units cleanly as upright \text{...} when following a number
-  t = t.replace(/\b(yr|days|day|nuclei|MeV|keV|GeV|eV|mCi|Ci|Bq|fm|nm|pm|cm|mm|kg|Hz|MHz|GHz|kHz)\b/g, '\\,\\text{$1}');
+  // Format common physics units cleanly as upright \text{...} (negative lookbehind avoids LaTeX commands like \pm!)
+  t = t.replace(/(?<!\\)\b(yr|days|day|nuclei|MeV|keV|GeV|eV|mCi|Ci|Bq|fm|nm|pm|cm|mm|kg|Hz|MHz|GHz|kHz)\b/g, '\\,\\text{$1}');
 
   return t;
 }
@@ -3624,6 +3624,14 @@ function pinpointHighlightInTopic(topicId, qObj, qNum) {
   tag.textContent = qNum ? `🎯 هذه هي الجزئية الخاصة بالسؤال #${qNum} بالملي` : '🎯 هذه هي الجزئية المطلوبة للمراجعة';
   target.insertBefore(tag, target.firstChild);
   target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => {
+    if (!document.body.contains(target)) return;
+    const r = target.getBoundingClientRect();
+    const vh = window.innerHeight || 800;
+    if (r.top < vh * 0.12 || r.top > vh * 0.72) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, 380);
   const bar = $('pinpoint-bar');
   if (bar && state.returnToQuiz) {
     $('pb-text').textContent = state.returnToQuiz.view === 'past_bank' ? `🎯 تراجع الآن شرح جزئية سؤال #${qNum || ''} (امتحانات سابقة)` : `🎯 تراجع الآن شرح جزئية سؤال #${qNum || ''}`;
@@ -3704,6 +3712,18 @@ if ($('shuffle-confirm')) $('shuffle-confirm').onclick = () => {
     state.shuffled = true;
     state.shuffleSeed = Math.floor(Math.random() * 99999) + 1;
     state.focusIdx = 0;
+    state.wrongOnly = false;
+    state.unansweredOnly = false;
+    saveStore();
+    saveSession();
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else if (tgt === 'past') {
+    const pool = getActivePool();
+    for (const q of pool) delete store.answers[q.id];
+    state.pastShuffleSeed = ((state.pastShuffleSeed || 1) * 31 + (Date.now() % 997) + 17) % 999983 || 13;
+    state.focusIdx = 0;
+    state.renderLimit = 60;
     state.wrongOnly = false;
     state.unansweredOnly = false;
     saveStore();
@@ -3841,11 +3861,7 @@ document.addEventListener('click', e => {
   }
   else if (act === 'load-more-qs') { state.renderLimit = (state.renderLimit || 60) + 60; render(); }
   else if (act === 'load-all-qs') { state.renderLimit = 1000; render(); }
-  else if (act === 'reshuffle-past') {
-    state.pastShuffleSeed = ((state.pastShuffleSeed || 1) * 31 + (Date.now() % 997) + 17) % 999983 || 13;
-    state.focusIdx = 0;
-    render(); window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+  else if (act === 'reshuffle-past') { openShuffleConfirm('past'); }
   else if (act === 'go-back') {
     const prev = state.navHistory.pop();
     state._goingBack = true;
